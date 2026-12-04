@@ -172,19 +172,14 @@ The current implementation focuses on automated code complexity analysis. The lo
 
 The aim is to gradually build on the existing foundation while keeping the implementation practical, understandable and maintainable.
 
-## License and Acknowledgements
 
 ## Licence and Acknowledgements
 
-ReviewIQ started as a hands-on learning project while following a tutorial on building a code analysis GitHub Action. Since then, I have been exploring the codebase, understanding how its different components work, experimenting with the implementation, and learning how to develop it further independently.
+ReviewIQ started as a hands-on learning project while following a course on building a code analysis GitHub Action. Since then, I have been exploring the codebase, understanding how its different components work, experimenting with the implementation, and learning how to develop it further independently.
 
-This project is part of my ongoing journey to strengthen my TypeScript, GitHub Actions, and AI development skills. I am currently exploring ideas for improving the project, extending its capabilities, and shaping its future direction as I learn more.
+This project is part of my ongoing journey to strengthen AI development skills. I am currently exploring ideas for improving the project, extending its capabilities, and shaping its future direction as I learn more.
 
-The initial implementation builds on the [PMAT Action](https://github.com/paiml/pmat-action) by Pragmatic AI Labs. Credit goes to the original project and its contributors. The original licence and applicable copyright notices are retained in this repository.
-
-**This is a work in progress, and I plan to continue learning, experimenting, and building on it.**
-
-Licensed under the MIT Licence. See [LICENSE](LICENSE) for details.
+It is built following the original [PMAT Action](https://github.com/paiml/pmat-action) by Pragmatic AI Labs.The original MIT licence and applicable copyright notices are retained.
 ---
 
 **ReviewIQ — Making code reviews more meaningful, one improvement at a time.**
