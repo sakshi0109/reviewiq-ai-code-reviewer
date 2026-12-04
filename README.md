@@ -1,143 +1,190 @@
-# PMAT GitHub Action
+# ReviewIQ
+### From Code Analysis to Intelligent Reviews
 
-Automatically analyze code complexity in your pull requests with the PMAT (PaiML Agent Toolkit) complexity analyzer.
+ReviewIQ is a TypeScript-based GitHub Action that helps developers identify code complexity issues during the development process.
 
-## 🚀 Features
+It integrates PMAT (Pragmatic Multi-language Agent Toolkit) into GitHub Actions to analyse code complexity, check configured thresholds and report potential issues directly in pull requests.
 
-- **Automated Complexity Analysis**: Calculates cyclomatic and cognitive complexity for your codebase
-- **Pull Request Integration**: Posts detailed complexity reports directly in your PRs
-- **Configurable Thresholds**: Set custom complexity limits that fit your project's needs
-- **Zero Setup**: No additional dependencies or tools to install
-- **Multi-language Support**: Works with various programming languages
+The goal is to make code reviews more useful by identifying complexity issues early, before they become harder to maintain.
 
-## 📋 Quick Start
+## Features
 
-Add this workflow to your repository at `.github/workflows/complexity-check.yml`:
+- **Automated Code Analysis:** Analyse code complexity as part of your GitHub Actions workflow.
+- **Pull Request Reports:** Display complexity findings directly in pull requests.
+- **Configurable Thresholds:** Set a maximum cyclomatic complexity level.
+- **Quality Checks:** Optionally fail the workflow when complexity violations are detected.
+- **TypeScript Implementation:** Maintainable source code with tests and a packaged GitHub Action.
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js 24 or later
+- npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sakshi0109/reviewiq-ai-code-reviewer.git
+cd reviewiq-ai-code-reviewer
+```
+
+### 2. Install dependencies
+
+```bash
+npm ci
+```
+
+### 3. Run tests
+
+```bash
+npm test
+```
+
+### 4. Build the project
+
+```bash
+npm run build
+```
+
+### 5. Package the GitHub Action
+
+```bash
+npm run package
+```
+
+This generates the bundled JavaScript file used when the GitHub Action runs.
+
+## Using ReviewIQ in GitHub Actions
+
+Add a workflow file to your project:
+
+`.github/workflows/code-review.yml`
 
 ```yaml
-name: Code Complexity Check
+name: ReviewIQ Code Analysis
 
 on:
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
-  complexity:
+  code-analysis:
     runs-on: ubuntu-latest
-    
+
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
-        
-      - name: Run complexity analysis
-        uses: paiml/pmat-action@v1
+
+      - name: Run ReviewIQ
+        uses: sakshi0109/reviewiq-ai-code-reviewer@main
         with:
           max-cyclomatic: 20
           fail-on-violation: true
           comment-on-pr: true
 ```
 
-## ⚙️ Configuration
+The workflow runs code complexity analysis when a pull request is created or updated.
 
-| Input | Description | Default | Required |
-|-------|-------------|---------|----------|
-| `max-cyclomatic` | Maximum allowed cyclomatic complexity | `10` | No |
-| `fail-on-violation` | Fail the check if violations are found | `true` | No |
-| `comment-on-pr` | Post results as PR comment | `true` | No |
+## Configuration
 
-### Example Configurations
+ReviewIQ supports the following inputs:
 
-**Strict complexity checking:**
-```yaml
-- uses: paiml/pmat-action@v1
-  with:
-    max-cyclomatic: 10
-    fail-on-violation: true
-    comment-on-pr: true
+| Input | Description | Default |
+|---|---|---|
+| `max-cyclomatic` | Maximum allowed cyclomatic complexity | `20` |
+| `fail-on-violation` | Fail the workflow when violations are found | `true` |
+| `comment-on-pr` | Post analysis results as a pull request comment | `true` |
+| `github-token` | GitHub token used for PR comments | `${{ github.token }}` |
+
+## Project Structure
+
+The project follows a simple TypeScript-based GitHub Action structure.
+
+```text
+reviewiq-ai-code-reviewer/
+│
+├── .github/
+│   └── workflows/       # CI/CD workflows
+│
+├── src/                 # TypeScript source code
+│   ├── installer.ts     # PMAT installation logic
+│   ├── main.ts          # Main action entry point
+│   ├── pmat.ts           # PMAT execution and analysis
+│   ├── markdown.ts      # Report formatting
+│   └── *.test.ts        # Unit tests
+│
+├── lib/                 # Compiled JavaScript files
+│
+├── dist/
+│   └── index.js         # Bundled action executed by GitHub
+│
+├── action.yml           # GitHub Action metadata and inputs
+├── package.json         # Dependencies and npm scripts
+├── package-lock.json    # Dependency lockfile
+├── tsconfig.json        # TypeScript configuration
+├── jest.config.js       # Jest test configuration
+└── README.md            # Project documentation
 ```
 
-**Relaxed checking (warnings only):**
-```yaml
-- uses: paiml/pmat-action@v1
-  with:
-    max-cyclomatic: 25
-    fail-on-violation: false
-    comment-on-pr: true
+### Understanding the main files
+
+- **src/**: Contains the TypeScript implementation and unit tests.
+- **installer.ts**: Handles downloading and installing PMAT.
+- **main.ts**: Coordinates the execution of the action.
+- **pmat.ts**: Handles PMAT execution and analysis.
+- **markdown.ts**: Formats analysis results into readable reports.
+- **lib/**: Contains JavaScript generated from the TypeScript source.
+- **dist/index.js**: Bundled JavaScript file that GitHub Actions executes.
+- **action.yml**: Defines the action name, inputs and runtime configuration.
+- **package.json**: Defines project dependencies and development scripts.
+
+## Development
+
+After making changes to the TypeScript source code, run the following commands:
+
+```bash
+# Run unit tests
+npm test
+
+# Compile TypeScript
+npm run build
+
+# Package the GitHub Action
+npm run package
 ```
 
-## 📊 What You'll See
+The packaged `dist/index.js` should be kept in sync with the source code when publishing updates to the action.
 
-When complexity violations are found, the action will:
+## Future Direction
 
-1. **Fail the check** (if `fail-on-violation: true`)
-2. **Post a detailed report** in your PR with:
-   - List of files with complexity violations
-   - Specific functions that exceed thresholds
-   - Severity levels (error/warning)
-   - Direct links to problematic code
+ReviewIQ is an evolving project.
 
-### Sample PR Comment
+The current implementation focuses on automated code complexity analysis. The longer-term direction is to explore more intelligent, context-aware code reviews and AI-assisted development workflows.
 
-```markdown
-## 🔍 Code Complexity Analysis
+The aim is to gradually build on the existing foundation while keeping the implementation practical, understandable and maintainable.
 
-**❌ Violations Found**
+## License and Acknowledgements
 
-| File | Function | Complexity | Threshold | Severity |
-|------|----------|------------|-----------|----------|
-| [src/server/watcher.rs](src/server/watcher.rs#L1) | watch | 12 | 10 | error |
-| [src/utils/parser.js](src/utils/parser.js#L45) | parseData | 18 | 15 | warning |
+## Licence and Acknowledgements
 
-**💡 Tip**: Consider breaking down complex functions into smaller, more manageable pieces.
-```
+ReviewIQ started as a hands-on learning project while following a tutorial on building a code analysis GitHub Action. Since then, I have been exploring the codebase, understanding how its different components work, experimenting with the implementation, and learning how to develop it further independently.
 
-## 🎯 Why Use This Action?
+This project is part of my ongoing journey to strengthen my TypeScript, GitHub Actions, and AI development skills. I am currently exploring ideas for improving the project, extending its capabilities, and shaping its future direction as I learn more.
 
-- **Maintain Code Quality**: Catch overly complex code before it reaches production
-- **Improve Readability**: Encourage simpler, more maintainable code patterns
-- **Team Consistency**: Enforce complexity standards across your entire team
-- **Early Detection**: Identify potential maintenance issues during code review
+The initial implementation builds on the [PMAT Action](https://github.com/paiml/pmat-action) by Pragmatic AI Labs. Credit goes to the original project and its contributors. The original licence and applicable copyright notices are retained in this repository.
 
-## 🔧 Advanced Usage
+**This is a work in progress, and I plan to continue learning, experimenting, and building on it.**
 
-### Custom Workflow Triggers
+Licensed under the MIT Licence. See [LICENSE](LICENSE) for details.
+---
 
-```yaml
-on:
-  push:
-    branches: [ main, develop ]
-  pull_request:
-    branches: [ main ]
-    paths: 
-      - 'src/**'
-      - 'lib/**'
-```
-
-### Matrix Builds
-
-```yaml
-strategy:
-  matrix:
-    max-complexity: [10, 15, 20]
-steps:
-  - uses: paiml/pmat-action@v1
-    with:
-      max-cyclomatic: ${{ matrix.max-complexity }}
-```
-
-## 📚 Understanding Complexity Metrics
-
-- **Cyclomatic Complexity**: Measures the number of linearly independent paths through code
-- **Cognitive Complexity**: Measures how difficult code is to understand
-- **Recommended Thresholds**:
-  - Low complexity: 1-10
-  - Moderate complexity: 11-20
-  - High complexity: 21+ (consider refactoring)
-
-## 🤝 Contributing
-
-Found a bug or have a feature request? Please [open an issue](../../issues) or submit a pull request.
-
-## 📄 License
-
-This action is distributed under the MIT License. See `LICENSE` for more information.
+**ReviewIQ — Making code reviews more meaningful, one improvement at a time.**
